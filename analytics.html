@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outstations Analytics</title>
+  <link rel="stylesheet" href="css/analytics.css" />
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Collapsible map styles */
+    .map-toggle-section {
+      background: white;
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin: 20px 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid #e0e0e0;
+    }
+
+    .map-toggle-section:hover {
+      border-color: #003366;
+      background: #f8f9fa;
+    }
+
+    .map-toggle-section.active {
+      border-color: #003366;
+      background: #f0f7ff;
+    }
+
+    .map-toggle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0;
+    }
+
+    .map-toggle-header h3 {
+      margin: 0;
+      color: #003366;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-icon {
+      font-size: 16px;
+      transition: transform 0.3s ease;
+    }
+
+    .map-toggle-section.active .toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    .map-section {
+      background: white;
+      border-radius: 0 0 10px 10px;
+      padding: 0;
+      margin: 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease, padding 0.3s ease;
+    }
+
+    .map-section.expanded {
+      max-height: 600px;
+      padding: 20px;
+    }
+
+    .map-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .map-btn {
+      padding: 8px 12px;
+      background: #003366;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.3s ease;
+    }
+
+    .map-btn:hover {
+      background: #004c99;
+    }
+
+    #stationsMap {
+      height: 500px;
+      border-radius: 8px;
+      border: 2px solid #e0e0e0;
+      transition: height 0.3s ease;
+    }
+
+    #mapDebug {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #666;
+      padding: 8px;
+      background: #f8f9fa;
+      border-radius: 4px;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .map-controls {
+        flex-direction: column;
+      }
+      
+      #stationsMap {
+        height: 400px;
+      }
+      
+      .map-toggle-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+
+    /* Popup styling */
+    .leaflet-popup-content {
+      font-family: Arial, sans-serif;
+      min-width: 200px;
+    }
+
+    .station-popup h4 {
+      margin: 0 0 8px 0;
+      color: #003366;
+      font-size: 14px;
+    }
+
+    .station-popup p {
+      margin: 4px 0;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="analytics-header">
+    <div class="header-left">
+      <img src="img/bulawayo-coat-of-arms222.webp" alt="City of Bulawayo Logo" class="logo" />
+      <h1>Outstations Analytics Dashboard</h1>
+    </div>
+    <div class="header-right">
+      <button id="downloadPdfBtn" class="btn download-btn" onclick="downloadPDF()">📄 Download PDF</button>
+      <button onclick="downloadExcel()" class="btn download-btn">📊 Download Excel</button>
+      <button onclick="window.location.href='dashboard.html'" class="btn back-btn">← Back to Dashboard</button>
+    </div>
+  </header>
+
+  <main class="analytics-main">
+    <section class="summary-cards">
+      <div class="card">
+        <h3>Total Stations</h3>
+        <p id="totalStations">--</p>
+      </div>
+      <div class="card">
+        <h3>Leases Expiring Soon</h3>
+        <p id="expiringCount">--</p>
+      </div>
+      <div class="card">
+        <h3>Average Rent (USD)</h3>
+        <p id="avgRent">--</p>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE MAP SECTION -->
+    <div class="map-toggle-section" id="mapToggle">
+      <div class="map-toggle-header">
+        <h3>
+          <span>🗺️ Stations Location Map</span>
+          <span class="toggle-icon">▼</span>
+        </h3>
+        <span style="font-size: 12px; color: #666;">Click to expand/collapse</span>
+      </div>
+    </div>
+
+    <section class="map-section" id="mapSection">
+      <div class="map-controls">
+        <button id="fitBoundsBtn" class="btn map-btn">📍 Fit to Stations</button>
+        <button id="toggleClustersBtn" class="btn map-btn">🔍 Toggle Clusters</button>
+        <button id="debugBtn" class="btn map-btn">🐛 Debug Info</button>
+      </div>
+      <div id="stationsMap"></div>
+      <div id="mapDebug"></div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="chart-container">
+        <h3>Stations by Suburb</h3>
+        <canvas id="locationChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3>Lease Expiry Distribution</h3>
+        <canvas id="expiryChart"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 City of Bulawayo | Records Department</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet MarkerCluster for handling many markers -->
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  
+  <script>
+    // Global variables for map
+    let map;
+    let stationsData = [];
+    let markersCluster;
+    let isMapExpanded = false;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        alert("You must log in first!");
+        window.location.href = "index.html";
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:3000/stations", {
+          headers: { "Authorization": "Bearer " + token },
+        });
+        const stations = await res.json();
+        stationsData = stations; // Store for map usage
+
+        console.log("Raw stations data:", stations); // Debug: see all station data
+
+        // Update summary cards
+        document.getElementById("totalStations").textContent = stations.length;
+
+        const now = new Date();
+        const expiringSoon = stations.filter(st => {
+          const expiry = new Date(st.Date_Expire);
+          const diffDays = (expiry - now) / (1000 * 60 * 60 * 24);
+          return diffDays > 0 && diffDays <= 60;
+        });
+        document.getElementById("expiringCount").textContent = expiringSoon.length;
+
+        const avgRent = stations.reduce((sum, st) => sum + (parseFloat(st.Rent_Usd) || 0), 0) / stations.length || 0;
+        document.getElementById("avgRent").textContent = "$" + avgRent.toFixed(2);
+
+        // Prepare chart data
+        const suburbCounts = {};
+        stations.forEach(st => {
+          suburbCounts[st.Suburb] = (suburbCounts[st.Suburb] || 0) + 1;
+        });
+
+        const expiryYears = {};
+        stations.forEach(st => {
+          const year = new Date(st.Date_Expire).getFullYear();
+          expiryYears[year] = (expiryYears[year] || 0) + 1;
+        });
+
+        // Location chart
+        new Chart(document.getElementById("locationChart"), {
+          type: "bar",
+          data: {
+            labels: Object.keys(suburbCounts),
+            datasets: [{
+              label: "Stations",
+              data: Object.values(suburbCounts),
+              backgroundColor: "rgba(33, 150, 243, 0.7)",
+            }],
+          },
+          options: { responsive: true, plugins: { legend: { display: false } } },
+        });
+
+        // Expiry chart
+        new Chart(document.getElementById("expiryChart"), {
+          type: "pie",
+          data: {
+            labels: Object.keys(expiryYears),
+            datasets: [{
+              data: Object.values(expiryYears),
+              backgroundColor: [
+                "#4CAF50", "#FF9800", "#F44336", "#2196F3", "#9C27B0",
+              ],
+            }],
+          },
+        });
+
+        // Initialize map (but don't show it yet)
+        initializeMap();
+        
+        // Plot stations on map (but keep hidden)
+        plotStationsOnMap(stations);
+
+        // Add event listeners
+        document.getElementById('fitBoundsBtn').addEventListener('click', fitMapToStations);
+        document.getElementById('toggleClustersBtn').addEventListener('click', toggleClusters);
+        document.getElementById('debugBtn').addEventListener('click', showDebugInfo);
+        
+        // Add toggle functionality for map section
+        document.getElementById('mapToggle').addEventListener('click', toggleMapSection);
+
+      } catch (err) {
+        console.error("Error loading analytics:", err);
+        alert("Failed to load analytics data.");
+      }
+    });
+
+    // Toggle map section visibility
+    function toggleMapSection() {
+      const mapSection = document.getElementById('mapSection');
+      const mapToggle = document.getElementById('mapToggle');
+      
+      isMapExpanded = !isMapExpanded;
+      
+      if (isMapExpanded) {
+        mapSection.classList.add('expanded');
+        mapToggle.classList.add('active');
+        // Trigger map resize when shown
+        setTimeout(() => {
+          if (map) {
+            map.invalidateSize();
+            fitMapToStations();
+          }
+        }, 300);
+      } else {
+        mapSection.classList.remove('expanded');
+        mapToggle.classList.remove('active');
+      }
+    }
+
+    // ===== MAP FUNCTIONS =====
+    function initializeMap() {
+      // Initialize map centered on Bulawayo
+      map = L.map('stationsMap').setView([-20.1325, 28.6264], 12);
+      
+      // Use CartoDB Positron (more reliable than OSM)
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap, © CartoDB',
+        maxZoom: 20
+      }).addTo(map);
+
+      // Initialize marker cluster group
+      markersCluster = L.markerClusterGroup({
+        chunkedLoading: true,
+        maxClusterRadius: 50,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false
+      });
+      map.addLayer(markersCluster);
+    }
+
+    function plotStationsOnMap(stations) {
+      // Clear existing markers
+      markersCluster.clearLayers();
+
+      const now = new Date();
+      let stationsWithCoords = 0;
+      let stationsWithoutCoords = 0;
+
+      stations.forEach((station, index) => {
+        // Try to get coordinates
+        const coords = getStationCoordinates(station);
+        
+        if (coords) {
+          stationsWithCoords++;
+          
+          // Determine status for styling
+          const expiryDate = new Date(station.Date_Expire);
+          const diffDays = (expiryDate - now) / (1000 * 60 * 60 * 24);
+          let status = 'ok';
+          let statusText = 'Active';
+          
+          if (diffDays < 0) {
+            status = 'expired';
+            statusText = 'Expired';
+          } else if (diffDays <= 60) {
+            status = 'expiring';
+            statusText = 'Expiring Soon';
+          }
+
+          // Create custom icon based on status
+          const icon = L.divIcon({
+            html: `<div style="font-size: 20px; filter: ${status === 'expired' ? 'drop-shadow(2px 2px 2px rgba(220, 53, 69, 0.7))' : status === 'expiring' ? 'drop-shadow(2px 2px 2px rgba(255, 193, 7, 0.7))' : 'drop-shadow(2px 2px 2px rgba(0,0,0,0.5))'}">📍</div>`,
+            className: 'custom-marker-container',
+            iconSize: [30, 30]
+          });
+
+          // Create marker
+          const marker = L.marker(coords, { icon: icon });
+          
+          // Create popup content - FIXED FIELD NAMES
+          const popupContent = `
+            <div class="station-popup">
+              <h4>${station.stationName || station.Name || 'Unnamed Station'}</h4>
+              <p><strong>Location:</strong> ${station.location || 'N/A'}</p>
+              <p><strong>Suburb:</strong> ${station.Suburb || 'N/A'}</p>
+              <p><strong>Stand No:</strong> ${station.Stand_No || 'N/A'}</p>
+              <p><strong>Manager:</strong> ${station.manager || 'N/A'}</p>
+              <p><strong>Rent:</strong> $${parseFloat(station.Rent_Usd || 0).toFixed(2)}</p>
+              <p><strong>Expiry:</strong> ${new Date(station.Date_Expire).toLocaleDateString()}</p>
+              <p style="color: ${status === 'expired' ? '#dc3545' : status === 'expiring' ? '#ffc107' : '#28a745'}; font-weight: bold;">
+                <strong>Status:</strong> ${statusText}
+              </p>
+              ${station.Contacts ? `<p><strong>Contact:</strong> ${station.Contacts}</p>` : ''}
+              ${station.Use_Purpose ? `<p><strong>Purpose:</strong> ${station.Use_Purpose}</p>` : ''}
+            </div>
+          `;
+
+          marker.bindPopup(popupContent);
+          markersCluster.addLayer(marker);
+          
+          console.log(`✅ Station ${index + 1}: "${station.stationName}" plotted at ${station.Suburb}`);
+        } else {
+          stationsWithoutCoords++;
+          console.warn(`❌ Station ${index + 1}: "${station.stationName}" - No coordinates for suburb "${station.Suburb}"`);
+        }
+      });
+
+      // Update debug info
+      updateDebugInfo(stationsWithCoords, stationsWithoutCoords, stations.length);
+      
+      if (stationsWithCoords > 0) {
+        console.log(`🎉 Successfully plotted ${stationsWithCoords}/${stations.length} stations on map`);
+      } else {
+        console.error('❌ No stations could be plotted on the map');
+      }
+    }
+
+    function getStationCoordinates(station) {
+      // Comprehensive Bulawayo suburb coordinates
+      const suburbCoordinates = {
+        // Bulawayo suburbs coordinates (approximate centers)
+        'barbourfields': [-20.1600, 28.5800],
+        'belmont': [-20.1500, 28.5800],
+        'bradfield': [-20.1700, 28.5600],
+        'burnside': [-20.1400, 28.5500],
+        'city centre': [-20.1325, 28.6264],
+        'city center': [-20.1325, 28.6264],
+        'central business district': [-20.1325, 28.6264],
+        'cbd': [-20.1325, 28.6264],
+        'cowdray park': [-20.2000, 28.5500],
+        'emakhandeni': [-20.1800, 28.5700],
+        'emment': [-20.1200, 28.6000],
+        'hillcrest': [-20.1300, 28.6000],
+        'hillside': [-20.1400, 28.5900],
+        'khami': [-20.2200, 28.5800],
+        'killarney': [-20.1500, 28.5900],
+        'kumalo': [-20.1350, 28.6100],
+        'lobengula': [-20.1700, 28.5900],
+        'mabutweni': [-20.1900, 28.5600],
+        'mahatshula': [-20.2100, 28.5400],
+        'matshobana': [-20.1750, 28.5750],
+        'nguboyenja': [-20.1650, 28.5850],
+        'nketa': [-20.2000, 28.5700],
+        'nkulumane': [-20.1900, 28.5400],
+        'parklands': [-20.1250, 28.6100],
+        'pumula': [-20.2100, 28.5600],
+        'riquette': [-20.1550, 28.5950],
+        'suburbs': [-20.1400, 28.6000],
+        'waterford': [-20.1100, 28.6200],
+        'woodville': [-20.1450, 28.6050],
+        'woodlands': [-20.1150, 28.6150],
+        
+        // Common variations and abbreviations
+        'bulawayo': [-20.1325, 28.6264],
+        'central': [-20.1325, 28.6264],
+        'downtown': [-20.1325, 28.6264],
+        'town': [-20.1325, 28.6264],
+        'urban': [-20.1325, 28.6264]
+      };
+
+      // Try to get coordinates from suburb field first
+      if (station.Suburb) {
+        const suburb = station.Suburb.toLowerCase().trim();
+        
+        // Exact match
+        if (suburbCoordinates[suburb]) {
+          return suburbCoordinates[suburb];
+        }
+        
+        // Partial match (if suburb contains known area name)
+        for (const [knownSuburb, coords] of Object.entries(suburbCoordinates)) {
+          if (suburb.includes(knownSuburb) || knownSuburb.includes(suburb)) {
+            return coords;
+          }
+        }
+        
+        // Try common patterns
+        if (suburb.includes('hill')) return suburbCoordinates['hillcrest'];
+        if (suburb.includes('park')) return suburbCoordinates['parklands'];
+        if (suburb.includes('west')) return suburbCoordinates['emakhandeni'];
+        if (suburb.includes('north')) return suburbCoordinates['kumalo'];
+        if (suburb.includes('east')) return suburbCoordinates['belmont'];
+        if (suburb.includes('south')) return suburbCoordinates['bradfield'];
+        if (suburb.includes('central') || suburb.includes('centre') || suburb.includes('city')) 
+          return suburbCoordinates['city centre'];
+      }
+      
+      // If no suburb match, try location field
+      if (station.location) {
+        const location = station.location.toLowerCase().trim();
+        
+        // Check if location contains suburb names
+        for (const [knownSuburb, coords] of Object.entries(suburbCoordinates)) {
+          if (location.includes(knownSuburb)) {
+            return coords;
+          }
+        }
+      }
+      
+      // Final fallback - use Bulawayo center
+      return [-20.1325, 28.6264];
+    }
+
+    function fitMapToStations() {
+      const bounds = markersCluster.getBounds();
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [20, 20] });
+      } else {
+        // Fallback to Bulawayo center if no bounds
+        map.setView([-20.1325, 28.6264], 12);
+      }
+    }
+
+    function toggleClusters() {
+      if (map.hasLayer(markersCluster)) {
+        map.removeLayer(markersCluster);
+        document.getElementById('toggleClustersBtn').textContent = '🔍 Enable Clusters';
+      } else {
+        map.addLayer(markersCluster);
+        document.getElementById('toggleClustersBtn').textContent = '🔍 Disable Clusters';
+        fitMapToStations();
+      }
+    }
+
+    function updateDebugInfo(withCoords, withoutCoords, total) {
+      const debugDiv = document.getElementById('mapDebug');
+      debugDiv.innerHTML = `
+        <strong>Map Status:</strong> ${withCoords}/${total} stations plotted | 
+        <strong>Missing:</strong> ${withoutCoords} stations | 
+        <strong>Check browser console (F12) for details</strong>
+      `;
+    }
+
+    function showDebugInfo() {
+      console.log('=== STATIONS DEBUG INFO ===');
+      console.log('All stations data:', stationsData);
+      console.log('Unique suburbs in data:', [...new Set(stationsData.map(s => s.Suburb))]);
+      console.log('Stations without valid suburb:', stationsData.filter(s => !s.Suburb || s.Suburb.trim() === ''));
+    }
+
+    // Enhanced Download PDF function
+    async function downloadPDF() {
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const token = localStorage.getItem("token");
+        
+        // Fetch fresh data for the report
+        const res = await fetch("http://localhost:3000/stations", {
+          headers: { "Authorization": "Bearer " + token },
+        });
+        const stations = await res.json();
+
+        // Colors for styling
+        const primaryColor = [0, 51, 102]; // Dark blue
+        const lightGray = [240, 240, 240];
+
+        let yPosition = 20;
+        const pageWidth = doc.internal.pageSize.width;
+        const margin = 20;
+
+        // ===== HEADER SECTION =====
+        doc.setFillColor(...primaryColor);
+        doc.rect(0, 0, pageWidth, 50, 'F');
+        
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(20);
+        doc.setFont('helvetica', 'bold');
+        doc.text("CITY OF BULAWAYO", pageWidth / 2, 20, { align: 'center' });
+        
+        doc.setFontSize(16);
+        doc.text("OUTSTATIONS ANALYTICS REPORT", pageWidth / 2, 35, { align: 'center' });
+        
+        doc.setFontSize(10);
+        doc.text("Generated: " + new Date().toLocaleString(), pageWidth - margin, 45, { align: 'right' });
+
+        yPosition = 65;
+
+        // ===== EXECUTIVE SUMMARY =====
+        doc.setTextColor(...primaryColor);
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.text("EXECUTIVE SUMMARY", margin, yPosition);
+        
+        yPosition += 10;
+        doc.setDrawColor(...primaryColor);
+        doc.line(margin, yPosition, pageWidth - margin, yPosition);
+        
+        yPosition += 15;
+
+        // Calculate analytics
+        const now = new Date();
+        const totalStations = stations.length;
+        const expiringSoon = stations.filter(st => {
+          const expiry = new Date(st.Date_Expire);
+          const diffDays = (expiry - now) / (1000 * 60 * 60 * 24);
+          return diffDays > 0 && diffDays <= 60;
+        }).length;
+        
+        const avgRent = stations.reduce((sum, st) => sum + (parseFloat(st.Rent_Usd) || 0), 0) / stations.length || 0;
+        const totalRent = stations.reduce((sum, st) => sum + (parseFloat(st.Rent_Usd) || 0), 0);
+        
+        // Expired leases
+        const expiredLeases = stations.filter(st => new Date(st.Date_Expire) < now).length;
+        
+        // Rent statistics
+        const rents = stations.map(st => parseFloat(st.Rent_Usd) || 0).filter(rent => rent > 0);
+        const maxRent = Math.max(...rents);
+        const minRent = Math.min(...rents);
+
+        // Summary boxes
+        const summaryData = [
+          { label: "Total Stations", value: totalStations, icon: "🏢" },
+          { label: "Expiring Soon (60 days)", value: expiringSoon, icon: "⏰" },
+          { label: "Expired Leases", value: expiredLeases, icon: "⚠️" },
+          { label: "Average Rent (USD)", value: "$" + avgRent.toFixed(2), icon: "💰" },
+          { label: "Total Monthly Rent", value: "$" + totalRent.toFixed(2), icon: "📊" },
+          { label: "Highest Rent", value: "$" + maxRent.toFixed(2), icon: "⬆️" }
+        ];
+
+        // Create summary boxes
+        let xPos = margin;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        
+        summaryData.forEach((item, index) => {
+          if (index > 0 && index % 2 === 0) {
+            xPos = margin;
+            yPosition += 30;
+          }
+          
+          // Box background
+          doc.setFillColor(...lightGray);
+          doc.roundedRect(xPos, yPosition, 85, 25, 3, 3, 'F');
+          
+          // Box border
+          doc.setDrawColor(200, 200, 200);
+          doc.roundedRect(xPos, yPosition, 85, 25, 3, 3, 'S');
+          
+          // Content
+          doc.setTextColor(0, 0, 0);
+          doc.setFontSize(8);
+          doc.text(item.icon + " " + item.label, xPos + 5, yPosition + 8);
+          doc.setFontSize(10);
+          doc.setFont('helvetica', 'bold');
+          doc.text(item.value.toString(), xPos + 5, yPosition + 18);
+          
+          xPos += 90;
+        });
+
+        yPosition += 40;
+
+        // ===== DETAILED ANALYTICS =====
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...primaryColor);
+        doc.text("DETAILED ANALYSIS", margin, yPosition);
+        
+        yPosition += 10;
+        doc.setDrawColor(...primaryColor);
+        doc.line(margin, yPosition, pageWidth - margin, yPosition);
+        
+        yPosition += 15;
+
+        // Suburb Distribution
+        const suburbCounts = {};
+        stations.forEach(st => {
+          suburbCounts[st.Suburb] = (suburbCounts[st.Suburb] || 0) + 1;
+        });
+
+        doc.setFontSize(12);
+        doc.setTextColor(...primaryColor);
+        doc.text("Stations by Suburb:", margin, yPosition);
+        
+        yPosition += 8;
+        doc.setFontSize(9);
+        doc.setTextColor(0, 0, 0);
+        
+        let suburbCol1 = margin;
+        let suburbCol2 = pageWidth / 2;
+        let suburbY = yPosition;
+        
+        Object.entries(suburbCounts)
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([suburb, count], index) => {
+            const col = index % 2 === 0 ? suburbCol1 : suburbCol2;
+            const rowY = suburbY + Math.floor(index / 2) * 5;
+            
+            if (rowY > 250) {
+              doc.addPage();
+              suburbY = 20;
+              yPosition = 20;
+            }
+            
+            doc.text(`${suburb}: ${count} stations`, col, rowY);
+          });
+
+        yPosition = suburbY + Math.ceil(Object.keys(suburbCounts).length / 2) * 5 + 10;
+
+        // Lease Expiry Analysis
+        if (yPosition > 200) {
+          doc.addPage();
+          yPosition = 20;
+        }
+
+        doc.setFontSize(12);
+        doc.setTextColor(...primaryColor);
+        doc.setFont('helvetica', 'bold');
+        doc.text("Lease Expiry Timeline:", margin, yPosition);
+        
+        yPosition += 8;
+        doc.setFontSize(9);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('helvetica', 'normal');
+
+        const expiryAnalysis = {
+          "Expired": stations.filter(st => new Date(st.Date_Expire) < now).length,
+          "Next 30 days": stations.filter(st => {
+            const expiry = new Date(st.Date_Expire);
+            const diffDays = (expiry - now) / (1000 * 60 * 60 * 24);
+            return diffDays > 0 && diffDays <= 30;
+          }).length,
+          "30-60 days": stations.filter(st => {
+            const expiry = new Date(st.Date_Expire);
+            const diffDays = (expiry - now) / (1000 * 60 * 60 * 24);
+            return diffDays > 30 && diffDays <= 60;
+          }).length,
+          "60-90 days": stations.filter(st => {
+            const expiry = new Date(st.Date_Expire);
+            const diffDays = (expiry - now) / (1000 * 60 * 60 * 24);
+            return diffDays > 60 && diffDays <= 90;
+          }).length,
+          "Beyond 90 days": stations.filter(st => {
+            const expiry = new Date(st.Date_Expire);
+            const diffDays = (expiry - now) / (1000 * 60 * 60 * 24);
+            return diffDays > 90;
+          }).length
+        };
+
+        Object.entries(expiryAnalysis).forEach(([period, count], index) => {
+          doc.text(`• ${period}: ${count} leases`, margin, yPosition + (index * 5));
+        });
+
+        yPosition += Object.keys(expiryAnalysis).length * 5 + 15;
+
+        // ===== RECOMMENDATIONS =====
+        if (yPosition > 180) {
+          doc.addPage();
+          yPosition = 20;
+        }
+
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(...primaryColor);
+        doc.text("KEY RECOMMENDATIONS", margin, yPosition);
+        
+        yPosition += 10;
+        doc.setDrawColor(...primaryColor);
+        doc.line(margin, yPosition, pageWidth - margin, yPosition);
+        
+        yPosition += 15;
+
+        const recommendations = [
+          expiringSoon > 0 ? `• ${expiringSoon} leases require immediate renewal attention` : "• No urgent lease renewals required",
+          expiredLeases > 0 ? `• ${expiredLeases} expired leases need immediate action` : "• No expired leases identified",
+          "• Regular monitoring of lease expiry dates recommended",
+          "• Consider rent review for stations below market average",
+          "• Update contact information for lease management"
+        ];
+
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('helvetica', 'normal');
+
+        recommendations.forEach((rec, index) => {
+          if (yPosition > 270) {
+            doc.addPage();
+            yPosition = 20;
+          }
+          doc.text(rec, margin, yPosition);
+          yPosition += 8;
+        });
+
+        // ===== FOOTER =====
+        const totalPages = doc.getNumberOfPages();
+        for (let i = 1; i <= totalPages; i++) {
+          doc.setPage(i);
+          doc.setFontSize(8);
+          doc.setTextColor(100, 100, 100);
+          doc.text(`Page ${i} of ${totalPages}`, pageWidth / 2, doc.internal.pageSize.height - 10, { align: 'center' });
+          doc.text("Confidential - City of Bulawayo Internal Use", pageWidth - margin, doc.internal.pageSize.height - 10, { align: 'right' });
+        }
+
+        // Save the PDF
+        const filename = `Bulawayo_Outstations_Analytics_${new Date().toISOString().split('T')[0]}.pdf`;
+        doc.save(filename);
+
+      } catch (error) {
+        console.error("Error generating PDF:", error);
+        alert("Failed to generate PDF report. Please try again.");
+      }
+    }
+
+    // Download Excel
+    async function downloadExcel() {
+      try {
+        const res = await fetch("http://localhost:3000/stations", {
+          headers: { "Authorization": "Bearer " + localStorage.getItem("token") },
+        });
+        const data = await res.json();
+
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Stations");
+        XLSX.writeFile(workbook, "Outstations_Analytics.xlsx");
+      } catch (error) {
+        console.error("Error generating Excel:", error);
+        alert("Failed to generate Excel report.");
+      }
+    }
+  </script>
+</body>
+</html>

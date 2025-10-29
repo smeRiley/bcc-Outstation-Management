@@ -1,0 +1,294 @@
+/* ============ ANALYTICS PAGE STYLE ============ */
+
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background-color: #f6f8fb;
+    color: #333;
+    line-height: 1.6;
+}
+
+
+/* HEADER */
+
+.analytics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #005fa3;
+    color: white;
+    padding: 1rem 2rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.analytics-header .logo {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-right: 1rem;
+    transition: width 0.3s, height 0.3s;
+    border: 2px solid #fff;
+}
+
+
+/* {
+    width: 60px;
+    /* default desktop size 
+    height: 60px;
+    object-fit: cover;
+    /* fills the circle neatly 
+    border-radius: 50%;
+    /* makes it round 
+    border: 2px solid #fff;
+    /* optional polished border 
+    transition: width 0.3s, height 0.3s;
+    /* smooth resizing 
+} */
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.header-left h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.header-right .btn {
+    margin-left: 0.8rem;
+    background: #ffffff;
+    color: #005fa3;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1.3rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.header-right .btn:hover {
+    background-color: #e3f2fd;
+    transform: translateY(-2px);
+}
+
+
+/* MAIN CONTENT */
+
+.analytics-main {
+    padding: 2.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+
+/* SUMMARY CARDS */
+
+.summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.summary-cards .card {
+    flex: 1;
+    min-width: 230px;
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.summary-cards .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.summary-cards .card h3 {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+}
+
+.summary-cards .card p {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #005fa3;
+}
+
+
+/* CHART GRID */
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.chart-container:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container h3 {
+    text-align: center;
+    color: #005fa3;
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+
+/* Make charts smaller and more contained */
+
+.chart-container canvas {
+    max-height: 280px;
+    width: 100% !important;
+    margin: 0 auto;
+}
+
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 1rem;
+    background-color: #005fa3;
+    color: white;
+    margin-top: 3rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+}
+
+
+/* Map Section Styles */
+
+.map-section {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.section-header h3 {
+    margin: 0;
+    color: #003366;
+}
+
+.map-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.map-btn {
+    padding: 8px 12px;
+    background: #003366;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.map-btn:hover {
+    background: #004c99;
+}
+
+#stationsMap {
+    height: 500px;
+    border-radius: 8px;
+    border: 2px solid #e0e0e0;
+}
+
+
+/* Map loading states */
+
+#stationsMap.leaflet-container {
+    background: #f8f8f8;
+}
+
+.leaflet-control-layers {
+    background: white;
+    border-radius: 5px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+}
+
+.leaflet-control-layers-toggle {
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="black" width="18px" height="18px"><path d="M0 0h24v24H0z" fill="none"/><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>') !important;
+}
+
+
+/* Loading indicator */
+
+.map-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 10px 20px;
+    border-radius: 5px;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Popup styling */
+
+.leaflet-popup-content {
+    font-family: Arial, sans-serif;
+    min-width: 200px;
+}
+
+.station-popup h4 {
+    margin: 0 0 8px 0;
+    color: #003366;
+    font-size: 14px;
+}
+
+.station-popup p {
+    margin: 4px 0;
+    font-size: 12px;
+}
+
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+    .section-header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    #stationsMap {
+        height: 400px;
+    }
+    .map-controls {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BCC Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <img class="logo" src="img/bulawayo-coat-of-arms222.webp" alt="City of Bulawayo Logo">
+      <h1>City of Bulawayo Out Stations</h1>
+    </div>
+    <div class="header-actions">
+      <button onclick="window.location.href='analytics.html'" class="analytics-btn">
+        <i class="fas fa-chart-line"></i> Analytics
+      </button>
+      <button onclick="openMailToAllManagers()" class="email-btn">
+        <i class="fas fa-envelope"></i> Email Managers
+      </button>
+      <button onclick="toggleTheme()" id="themeToggle"><i class="fas fa-moon"></i> Dark Mode</button>
+      <button onclick="logout()" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="dashboard-main">
+    <section class="dashboard-top">
+      <h2>Out Stations</h2>
+
+      <div class="dashboard-controls">
+        <input 
+          type="text" 
+          id="searchInput" 
+          class="search-bar"
+          placeholder="🔍 Search stations by name or location..."
+          oninput="filterStations()"
+        >
+
+        <button class="expiring-btn" onclick="showExpiringSoon()">Expiring Soon</button>
+
+        </button>
+        <button onclick="location.href='form.html'" class="add-btn">
+          <i class="fas fa-plus"></i> Add Station
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== Station Cards ===== -->
+    <section id="stations-list" class="stations-grid">
+      <!-- Injected by JS -->
+    </section>
+
+    <!-- ===== Expiring Soon Section ===== -->
+    <div id="expiring-section" style="display: none;">
+      <h2>Stations Expiring Soon</h2>
+      <div id="expiring-stations"></div>
+      <button class="back-to-all" onclick="showAllStations()">Back to All Stations</button>
+    </div>
+
+    <!-- ===== Pagination ===== -->
+    <div id="pagination-controls" class="pagination-controls">
+      <button id="prevBtn" onclick="prevPage()">Previous</button>
+      <span id="page-info"></span>
+      <button id="nextBtn" onclick="nextPage()">Next</button>
+    </div>
+  </main>
+
+<!-- Expiring Soon Modal -->
+<div id="expiringModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeExpiringModal()">&times;</span>
+    <h2>Stations Expiring Soon</h2>
+    <div id="expiringList">
+      <p>Loading...</p>
+    </div>
+  </div>
+</div>
+
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p>&copy; 2025 CITY OF BULAWAYO</p>
+  </footer>
+
+  <!-- ===== MODAL
+      <div id="leaseModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closeModal">&times;</span>
+      <h2>Leases Expiring Soon</h2>
+      <ul id="expiringList"></ul>
+    </div>
+  </div>
+    ===== -->
+
+
+  <!-- ===== SCRIPTS ===== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert("You must log in first!");
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const payload = parseJwt(token);
+      if (!payload) {
+        alert("Invalid session. Please log in again.");
+        localStorage.removeItem('token');
+        window.location.href = 'login.html';
+      }
+    });
+
+    function parseJwt(token) {
+      try { return JSON.parse(atob(token.split('.')[1])); }
+      catch { return null; }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = 'index.html';
+    }
+
+    function openMailToAllManagers() {
+      const recipients = "leases@citybyo.co.zw";
+      const subject = encodeURIComponent("Lease Expiry Reminder - City of Bulawayo Outstations");
+      const body = encodeURIComponent(`Dear Manager,
+
+This is a reminder that your station lease is approaching its expiry date.
+Please take the necessary steps to renew or review the lease.
+
+Kind regards,
+City of Bulawayo
+Property Department`);
+      window.location.href = `mailto:${recipients}?subject=${subject}&body=${body}`;
+    }
+  </script>
+
+  <script src="js/script.js"></script>
+  <script>
+    // ==========================
+    // DARK MODE TOGGLE
+    // ==========================
+    function toggleTheme() {
+      document.body.classList.toggle("dark-mode");
+  
+      const isDark = document.body.classList.contains("dark-mode");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+  
+      const toggleBtn = document.getElementById("themeToggle");
+      toggleBtn.innerHTML = isDark
+        ? '<i class="fas fa-sun"></i> Light Mode'
+        : '<i class="fas fa-moon"></i> Dark Mode';
+    }
+  
+    // Load user preference on startup
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+        document.getElementById("themeToggle").innerHTML =
+          '<i class="fas fa-sun"></i> Light Mode';
+      }
+    });
+  </script>
+</body>
+</html>

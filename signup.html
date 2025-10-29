@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BCC Signup</title>
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login-body">
+  <div class="login-overlay"></div>
+
+  <div class="login-container">
+    <div class="login-card">
+      <!-- City of Bulawayo logo -->
+      <img src="img/bcc-logo.jpg" alt="City of Bulawayo Logo" class="login-logo">
+
+      <h1 class="login-title">Create Account</h1>
+      <p class="login-subtitle">Register to access the Records Portal</p>
+
+      <form id="signupForm" class="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="Enter your username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Select Role</label>
+          <select id="role" name="role" required>
+            <option value="">Select a Role</option>
+            <option value="admin">Admin</option>
+            <option value="clerk">Clerk</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-login">Sign Up</button>
+
+        <!-- Back to Home Button -->
+        <a href="welcome.html" class="btn-home">← Back to Home</a>
+
+        <!-- Already have account -->
+        <p class="login-subtitle" style="margin-top: 15px;">
+          Already have an account?
+          <a href="index.html" style="color: #1976d2; text-decoration: none; font-weight: 600;">Login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+ 
+ 
+  <!--    <footer class="login-footer">
+    <p>&copy; 2025 City of Bulawayo Council. All rights reserved.</p>
+  </footer>
+ -->
+
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = document.getElementById('role').value;
+
+      try {
+        const response = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert('✅ Registration successful! Please log in.');
+          window.location.href = 'index.html';
+        } else {
+          alert(`❌ Error: ${data.error || data.message}`);
+        }
+      } catch (err) {
+        console.error('Signup failed:', err);
+        alert('An error occurred. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add / Update Station</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="dashboard-header">
+    <img src="img/bcc-logo.jpg" alt="City of Bulawayo Logo" class="logo">
+    <h1 id="form-title">Add Station</h1>
+    <button onclick="goBack()" class="logout-btn">Back</button>
+  </header>
+
+  <main class="form-main">
+    <form id="stationForm" class="station-form">
+      <!-- Basic Details -->
+      <label for="stationName">Station Name:</label>
+      <input type="text" id="stationName" name="stationName" required>
+
+      <label for="location">Location:</label>
+      <input type="text" id="location" name="location" required>
+
+      <label for="manager">Manager:</label>
+      <input type="text" id="manager" name="manager" required>
+
+      <!-- for managerEmail -->
+      <label for="managerEmail">Manager Email:</label>
+      <input type="email" id="managerEmail" name="managerEmail" required>
+
+      <label for="Reference">Reference:</label>
+      <input type="text" id="Reference" name="Reference" required>
+
+      <label for="Areas_Reference">Areas Reference:</label>
+      <input type="text" id="Areas_Reference" name="Areas_Reference" required>
+
+      <label for="Stand_No">Stand No:</label>
+      <input type="text" id="Stand_No" name="Stand_No" required>
+
+      <label for="Suburb">Suburb:</label>
+      <input type="text" id="Suburb" name="Suburb" required>
+
+      <!-- Property Info -->
+      <label for="Land_Area">Land Area:</label>
+      <input type="text" id="Land_Area" name="Land_Area" required>
+
+      <label for="Use_Purpose">Use / Purpose:</label>
+      <input type="text" id="Use_Purpose" name="Use_Purpose" required>
+
+      <label for="Acc_No">Acc No:</label>
+      <input type="text" id="Acc_No" name="Acc_No" required>
+
+      <label for="Rent_Usd">Rent (USD):</label>
+      <input type="number" step="0.01" id="Rent_Usd" name="Rent_Usd" required>
+
+      <label for="Tenure">Tenure:</label>
+      <input type="text" id="Tenure" name="Tenure" required>
+
+      <label for="Council_Residual">Council Residual:</label>
+      <input type="text" id="Council_Residual" name="Council_Residual" required>
+
+      <!-- Dates -->
+      <label for="Date_Signing">Date of Signing In:</label>
+      <input type="date" id="Date_Signing" name="Date_Signing" required>
+
+      <label for="Date_Expire">Date of Expire:</label>
+      <input type="date" id="Date_Expire" name="Date_Expire" required>
+
+      <!-- Contact -->
+      <label for="Contacts">Contacts:</label>
+      <input type="text" id="Contacts" name="Contacts" required>
+
+      <label for="Comments">Comments:</label>
+      <textarea id="Comments" name="Comments" rows="3" placeholder="Additional comments..."></textarea>
+
+      <!-- Buttons -->
+      <div class="form-buttons">
+        <button type="submit" id="saveBtn" class="save-btn">Save</button>
+        <button type="button" onclick="goBack()" class="back-btn">Cancel</button>
+      </div>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 City Of Bulawayo</p>
+  </footer>
+
+  <script>
+    // Redirect back to dashboard
+    function goBack() {
+      window.location.href = 'dashboard.html';
+    }
+  </script>
+
+  <!-- External logic -->
+  <script src="js/form.js"></script>
+</body>
+</html>
